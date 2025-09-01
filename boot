@@ -1,5 +1,7 @@
 #!/bin/zsh
 
+mkdir -p config
+
 docker volume create kindle > /dev/null
 
 #           --mount type=bind,src=$(dirname $(realpath $0))/userdata/cache,dst=/home/docker/.cache \
