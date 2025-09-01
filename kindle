@@ -1,0 +1,22 @@
+#!/bin/bash
+
+volume_name="$(whoami)_kindle"
+#volume_name="kindle"
+
+if ! docker volume inspect "$volume_name" > /dev/null 2>&1; then
+    echo "creating volume '$volume_name'..."
+    docker volume create "$volume_name" > /dev/null
+    echo "done creating volume"
+fi
+
+#PULSE_SERVER="/mnt/wslg/PulseServer"
+PULSE_SERVER="/run/user/1000/pulse/native"
+docker run --mount type=bind,src=/tmp/.X11-unix/,dst=/tmp/.X11-unix,readonly \
+           --mount type=bind,src=$HOME/.Xauthority,dst=/home/docker/.Xauthority,readonly \
+           --mount type=bind,src=$PULSE_SERVER,dst=/mnt/PulseServer,readonly \
+           --mount type=bind,src=$(dirname $(realpath $0))/config,dst=/home/docker/.config \
+           --mount type=volume,src=$volume_name,dst=/home/docker/.wine \
+           --device /dev/dri:/dev/dri:r \
+           --security-opt=no-new-privileges:true \
+           --net=bridge --env DISPLAY=$DISPLAY --env PULSE_SERVER=/mnt/PulseServer \
+           --rm kindle wine /home/docker/.wine/drive_c/Program\ Files/Amazon/Kindle/Kindle.exe
